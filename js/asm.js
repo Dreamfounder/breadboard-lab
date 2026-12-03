@@ -409,7 +409,7 @@
     mcu04: {
       title: 'Lab 04 · 8051 微控制器与汇编',
       subtitle: 'Introduction to Microcontrollers · 16 位加法',
-      task: '把 D925h 与 5A12h 相加，结果 13337h 存到外部数据存储器 2000h、2001h、2002h。',
+      task: '按文档做 16 位加法：示例 D925h + 5A12h，实际提交时换成你学号后 8 位（或 5123 + 4567），结果存 2000h、2001h、2002h。',
       initialCode: `; WIX1003 Lab 04 · 16-bit addition
 ; Number1 = D925h, Number2 = 5A12h
         ORG   0000H
@@ -442,11 +442,18 @@ SKIP:   INC   DPTR
         const sum1 = sim.xdata[0x2000] || 0;
         const sum2 = sim.xdata[0x2001] || 0;
         const carry = sim.xdata[0x2002] || 0;
-        const ok = sum1 === 0x37 && sum2 === 0x33 && carry === 0x01;
+        const n1 = (sim.R[1] << 8) | sim.R[0];
+        const n2 = (sim.R[3] << 8) | sim.R[2];
+        const total = n1 + n2;
+        const need1 = total & 0xFF;
+        const need2 = (total >> 8) & 0xFF;
+        const needCarry = total > 0xFFFF ? 1 : 0;
+        const ok = sum1 === need1 && sum2 === need2 && carry === needCarry;
+        const hx = (v) => '0x' + v.toString(16).toUpperCase().padStart(4, '0');
         return {
           ok,
-          detail: '2000h=' + hex(sum1) + '  2001h=' + hex(sum2) + '  2002h=' + hex(carry) +
-            '（期望 37、33、01；合起来是 13337h）'
+          detail: hx(n1) + ' + ' + hx(n2) + ' = ' + hx(total) +
+            '；2000h=' + hex(sum1) + '  2001h=' + hex(sum2) + '  2002h=' + hex(carry)
         };
       }
     },

@@ -584,10 +584,10 @@
     {
       id: 'mcu04', track: 'mcu', number: '04', title: 'Lab 04 · 8051 与汇编入门',
       en: 'Introduction to Microcontrollers', minutes: 45, difficulty: '8051',
-      mode: 'asm', asmId: 'mcu04', submission: true, brief: '在 MCU 8051 IDE 里建立工程，用汇编完成 D925h + 5A12h，并把结果写入 2000h。',
+      mode: 'asm', asmId: 'mcu04', submission: true, brief: '用汇编完成两个 16 位数相加；按文档把示例数换成你学号后 8 位（或 5123 + 4567）。',
       objective: '认识 MCU 8051 IDE、AT89S52 和汇编程序结构；用 MOV、ADD、ADDC、DPTR、MOVX 完成 16 位加法。',
       plain: '这一关像用计算器算两个 16 位数，但你要自己写指令：先把两个数拆成高、低字节，先加低字节，再把进位带进高字节，最后把三个结果放进 2000h、2001h、2002h。',
-      assignment: '按 Lab 04 文档的 Submission：提交完整 ASM 代码，以及运行后数据存储器 2000h–2002h 的截图，并说明 13337h 是怎么得到的。',
+      assignment: '按 Lab 04 文档的 Submission：把示例 D925h + 5A12h 换成你学号后 8 位（或文档示例 5123 + 4567），运行后截图数据存储器 2000h–2002h，并说明结果。',
       parts: [],
       background: [
         '8051 是 8 位单片机：CPU、ROM、RAM、定时器、中断和 I/O 口都集成在一颗芯片里。实验用 AT89S52，8KB Flash、256 字节 RAM、4 个 8 位 I/O 口。',
@@ -605,7 +605,7 @@
       wiring: [],
       pitfalls: ['把 ADD 和 ADDC 混用，忘记低字节进位。', 'DPTR 忘了 INC，三个结果写到同一个地址。', '把 D925h 的高低位写反。'],
       checkpoints: ['工程能编译通过', '低字节结果写入 2000h', '高字节结果写入 2001h', '最终进位写入 2002h'],
-      submit: '提交 ASM 代码、数据存储器 2000h–2002h 的截图，并说明 13337h 是怎么来的。'
+      submit: '提交 ASM 代码、数据存储器 2000h–2002h 的截图，并说明你所用两个数相加的结果。'
     },
     {
       id: 'mcu05', track: 'mcu', number: '05', title: 'Lab 05 · 认识 8051 内部结构',
