@@ -16,7 +16,18 @@
     const level = BBL.LABS.getLevel(id);
     const cfg = BBL.Asm.ASM_LABS[id];
     if (!level || !cfg) { BBL.views.notFound(mount); return; }
-    const codeKey = 'bbl.asm.code.' + id;
+    const codeKey = 'bbl.asm.code.v2.' + id;
+    try {
+      if (!localStorage.getItem('bbl.asm.assignment.v2')) {
+        const p = JSON.parse(localStorage.getItem('bbl.labs.v4') || '{}') || {};
+        ['mcu04', 'mcu05', 'mcu06', 'mcu07'].forEach((labId) => {
+          delete p[labId];
+          localStorage.removeItem('bbl.asm.code.' + labId);
+        });
+        localStorage.setItem('bbl.labs.v4', JSON.stringify(p));
+        localStorage.setItem('bbl.asm.assignment.v2', '1');
+      }
+    } catch (e) {}
     let code = '';
     try { code = localStorage.getItem(codeKey) || ''; } catch (e) {}
     if (!code) code = cfg.initialCode;
