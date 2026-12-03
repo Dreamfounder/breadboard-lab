@@ -410,32 +410,23 @@
       title: 'Lab 04 · 8051 微控制器与汇编',
       subtitle: 'Introduction to Microcontrollers · 16 位加法',
       task: '按文档做 16 位加法：示例 D925h + 5A12h，实际提交时换成你学号后 8 位（或 5123 + 4567），结果存 2000h、2001h、2002h。',
-      initialCode: `; WIX1003 Lab 04 · 16-bit addition
-; Number1 = D925h, Number2 = 5A12h
+      initialCode: `; WIX1003 Lab 04 · 16-bit addition — STARTER
+; Example numbers: Number1 = 0001h, Number2 = 0002h
+; TODO: replace these with your own numbers
         ORG   0000H
         LJMP  MAIN
 
         ORG   0100H
-MAIN:   MOV   R0, #25H
-        MOV   R1, #0D9H
-        MOV   R2, #12H
-        MOV   R3, #5AH
-        MOV   R4, #00H
+MAIN:   MOV   R0, #01H        ; Number1 low
+        MOV   R1, #00H        ; Number1 high
+        MOV   R2, #02H        ; Number2 low
+        MOV   R3, #00H        ; Number2 high
+        MOV   R4, #00H        ; final carry
 
-        MOV   A, R0
-        ADD   A, R2
         MOV   DPTR, #2000H
-        MOVX  @DPTR, A
-
-        MOV   A, R1
-        ADDC  A, R3
-        JNC   SKIP
-        INC   R4
-SKIP:   INC   DPTR
-        MOVX  @DPTR, A
-        INC   DPTR
-        MOV   A, R4
-        MOVX  @DPTR, A
+        ; TODO: add low bytes and write 2000h
+        ; TODO: ADDC high bytes and write 2001h
+        ; TODO: write the final carry to 2002h
 
         END`,
       check(sim) {
@@ -461,7 +452,7 @@ SKIP:   INC   DPTR
       title: 'Lab 05 · 认识 8051 内部结构',
       subtitle: 'Architecture, SFR and binary count',
       task: '写一段程序，让 P1 从 00h 开始递增到 FFh，再回到 00h 循环；至少观察到 16 个连续值。',
-      initialCode: `; WIX1003 Lab 05 · binary count on P1
+      initialCode: `; WIX1003 Lab 05 · binary count on P1 — STARTER
         ORG   0000H
         LJMP  MAIN
 
@@ -469,9 +460,9 @@ SKIP:   INC   DPTR
 MAIN:   MOV   A, #00H
         MOV   P1, A
 
-START:  INC   A
-        MOV   P1, A
-        SJMP  START
+LOOP:   ; TODO: INC A
+        ; TODO: MOV P1, A
+        ; TODO: SJMP LOOP
 
         END`,
       check(sim) {
@@ -490,8 +481,8 @@ START:  INC   A
       title: 'Lab 06 · 8051 基本 I/O',
       subtitle: 'DIP switch, buttons and 4-bit counter',
       task: '用 P2.4 按钮启动/停止一个 4 位二进制加法计数器，计数值从 P1 的低 4 位 LED 显示。',
-      initialCode: `; WIX1003 Lab 06 · 4-bit up counter
-; P2.4 = run/stop switch (1 = run, 0 = stop)
+      initialCode: `; WIX1003 Lab 06 · 4-bit up counter — STARTER
+; P2.4 is the run/stop input (1 = run, 0 = stop)
         ORG   0000H
         LJMP  MAIN
 
@@ -499,29 +490,16 @@ START:  INC   A
 MAIN:   MOV   A, #00H
         MOV   P1, A
 
-WAIT:   JNB   P2.4, WAIT       ; switch low = stop, wait for high
-        MOV   A, #00H
-        MOV   P1, A
-
-LOOP:   JNB   P2.4, STOP       ; switch low = stop
-        INC   A
-        ANL   A, #0FH
-        MOV   P1, A
-        ACALL DELAY
-        SJMP  LOOP
-
-STOP:   SJMP  WAIT
-
-DELAY:  MOV   R1, #0FFH
-D1:     MOV   R2, #0FFH
-D2:     DJNZ  R2, D2
-        DJNZ  R1, D1
-        RET
+; TODO: wait until P2.4 is high
+; TODO: reset the counter and start counting
+; TODO: JNB P2.4 to stop; INC A; ANL A,#0FH; MOV P1,A
+; TODO: add a DELAY and loop; then stop cleanly
 
         END`,
       check(sim, code) {
         const values = new Set(sim.p1History);
-        const usesButton = /P2\.[45]/i.test(code);
+        const codeOnly = String(code || '').split(/\r?\n/).map((line) => line.replace(/;.*$/, '')).join('\n');
+        const usesButton = /P2\.[45]/i.test(codeOnly);
         return {
           ok: usesButton && values.size >= 16,
           detail: 'P1 已输出 ' + values.size + ' 个不同值；按钮检测：' + (usesButton ? '有' : '没有') +
@@ -533,39 +511,26 @@ D2:     DJNZ  R2, D2
       title: 'Lab 07 · 七段数码管显示',
       subtitle: 'Seven-segment display with 8051',
       task: '让七段数码管从 0 显示到 9，循环不断；提交能看出 0–9 计数的视频或 GIF。',
-      initialCode: `; WIX1003 Lab 07 · 7-segment display 0-9
+      initialCode: `; WIX1003 Lab 07 · 7-segment display 0-9 — STARTER
 ; Common-cathode: P1.0..P1.6 = a..g, common to GND
         ORG   0000H
         AJMP  MAIN
 
-MAIN:   MOV   A, #00H
-        MOV   P1, A
-        MOV   R0, #00H
-        MOV   DPTR, #SEG
+MAIN:   MOV   P1, #00H
 
-START:  MOV   A, R0
-        MOVC  A, @A+DPTR
-        MOV   P1, A
-        ACALL DELAY
-        INC   R0
-        CJNE  R0, #10, START
-        MOV   R0, #00H
-        SJMP  START
-
-SEG:    DB    3FH, 06H, 5BH, 4FH, 66H, 6DH, 7DH, 07H, 7FH, 6FH
-
-DELAY:  MOV   R1, #0FFH
-D1:     MOV   R2, #080H
-D2:     DJNZ  R2, D2
-        DJNZ  R1, D1
-        RET
+; TODO: build a DB table for 0-9
+; TODO: point DPTR at the table
+; TODO: MOVC A,@A+DPTR; MOV P1,A
+; TODO: INC R0; CJNE R0,#10,START; reset to 0
+; TODO: add a DELAY so the digits are visible
 
         END`,
       check(sim, code) {
         const patterns = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
         const seen = new Set(sim.p1History.map((v) => v & 0x7F));
         const hit = patterns.filter((p) => seen.has(p)).length;
-        const loops = /CJNE/i.test(code) && /INC\s+R0/i.test(code);
+        const codeOnly = String(code || '').split(/\r?\n/).map((line) => line.replace(/;.*$/, '')).join('\n');
+        const loops = /CJNE/i.test(codeOnly) && /INC\s+R0/i.test(codeOnly);
         return {
           ok: hit === 10 && loops,
           detail: '已显示 ' + hit + '/10 个数字；循环/自增：' + (loops ? '有' : '没有') +
