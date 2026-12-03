@@ -24,7 +24,23 @@
 #asm-status.error { color: #b91c1c; font-weight: 700; }
 .asm-state-card { padding-bottom: 10px; }
 .asm-reg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 10px 12px; background: #e7edf5; border: 1px solid #e7edf5; border-radius: 5px; overflow: hidden; }
+.asm-seven-wrap { display: flex; align-items: center; gap: 14px; padding: 9px; border: 1px solid #e5ebf3; border-radius: 7px; background: #fbfcfe; }
+.asm-seven { position: relative; width: 52px; height: 92px; flex: none; filter: drop-shadow(0 2px 4px rgba(15,23,42,.18)); }
+.asm-seven .sev { position: absolute; display: block; border-radius: 3px; background: #d8dee8; transition: background .12s, box-shadow .12s; }
+.asm-seven .sev.on { background: #ff3b30; box-shadow: 0 0 7px rgba(255,59,48,.75); }
+.asm-seven .a { left: 10px; top: 3px; width: 32px; height: 6px; }
+.asm-seven .b { right: 3px; top: 10px; width: 6px; height: 31px; }
+.asm-seven .c { right: 3px; bottom: 10px; width: 6px; height: 31px; }
+.asm-seven .d { left: 10px; bottom: 3px; width: 32px; height: 6px; }
+.asm-seven .e { left: 3px; bottom: 10px; width: 6px; height: 31px; }
+.asm-seven .f { left: 3px; top: 10px; width: 6px; height: 31px; }
+.asm-seven .g { left: 10px; top: 43px; width: 32px; height: 6px; }
+.asm-seven-meta { display: flex; flex-direction: column; gap: 3px; font-size: 9px; color: #7d8da2; }
+.asm-seven-meta b { color: #26364b; }
+.asm-seven-meta code { font-family: "Cascadia Code", Consolas, monospace; font-size: 14px; color: #1d4ed8; }
+.asm-seven-meta span { color: #8a98aa; }
 .asm-reg-grid > div { padding: 6px 7px; background: #fff; }
+
 .asm-reg-grid span { display: block; font-size: 8px; color: #8a98aa; }
 .asm-reg-grid b { display: block; margin-top: 2px; font-family: "Cascadia Code", Consolas, monospace; font-size: 11px; color: #16253a; }
 .asm-port-block { padding: 0 12px; margin-top: 10px; }

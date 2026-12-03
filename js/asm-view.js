@@ -46,6 +46,7 @@
       '<div class="asm-state-card"><div class="asm-card-head"><div><b>寄存器与端口</b><span>运行后实时更新</span></div></div>' +
       '<div class="asm-reg-grid" id="asm-regs"></div>' +
       '<div class="asm-port-block"><div class="asm-port-title"><b>P1 输出</b><span>8 位 LED</span></div><div class="asm-leds" id="asm-p1"></div></div>' +
+      (id === 'mcu07' ? '<div class="asm-port-block"><div class="asm-port-title"><b>七段数码管</b><span>共阴极 · 高电平点亮</span></div><div class="asm-seven-wrap"><div class="asm-seven" id="asm-seven"><i class="sev a"></i><i class="sev b"></i><i class="sev c"></i><i class="sev d"></i><i class="sev e"></i><i class="sev f"></i><i class="sev g"></i></div><div class="asm-seven-meta"><b>P1</b><code id="asm-seven-val">0x00</code><span>a=P1.0 … g=P1.6</span></div></div></div>' : '') +
       '<div class="asm-port-block"><div class="asm-port-title"><b>P2 输入</b><span>' + (id === 'mcu06' ? 'P2.4：1 = 运行，0 = 停止' : 'P2.4 / P2.5 可当按钮') + '</span></div><div class="asm-switches" id="asm-p2"></div></div>' +
       '<div class="asm-port-block"><div class="asm-port-title"><b>外部数据存储器</b><span>@DPTR</span></div><div class="asm-memory" id="asm-mem"></div></div>' +
       '<div class="asm-port-block"><div class="asm-port-title"><b>检查结果</b><span>完成条件</span></div><div id="asm-checkbox" class="asm-checkbox">还没有检查。</div></div>' +
@@ -60,6 +61,8 @@
     const $p1 = mount.querySelector('#asm-p1');
     const $p2 = mount.querySelector('#asm-p2');
     const $mem = mount.querySelector('#asm-mem');
+    const $seven = mount.querySelector('#asm-seven');
+    const $sevenVal = mount.querySelector('#asm-seven-val');
     const $status = mount.querySelector('#asm-status');
     const $pc = mount.querySelector('#asm-pc');
     const $check = mount.querySelector('#asm-checkbox');
@@ -81,6 +84,16 @@
       }));
     }
 
+    function renderSeven() {
+      if (!$seven) return;
+      const v = sim.ports[1] || 0;
+      ['a', 'b', 'c', 'd', 'e', 'f', 'g'].forEach((name, i) => {
+        const el = $seven.querySelector('.sev.' + name);
+        if (el) el.classList.toggle('on', !!((v >> i) & 1));
+      });
+      if ($sevenVal) $sevenVal.textContent = h(v);
+    }
+
     function render() {
       const R = sim.R;
       const regs = [
@@ -93,6 +106,7 @@
       let leds = '';
       for (let i = 7; i >= 0; i--) leds += '<i class="asm-led ' + (((sim.ports[1] >> i) & 1) ? 'on' : '') + '" title="P1.' + i + '"></i>';
       $p1.innerHTML = leds + '<code>' + bits(sim.ports[1]) + ' · ' + h(sim.ports[1]) + '</code>';
+      renderSeven();
       let mem = '';
       for (let a = 0x2000; a <= 0x2002; a++) mem += '<div><span>' + h16(a) + '</span><b>' + h(sim.xdata[a] || 0) + '</b></div>';
       $mem.innerHTML = mem;

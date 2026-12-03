@@ -584,9 +584,10 @@
     {
       id: 'mcu04', track: 'mcu', number: '04', title: 'Lab 04 · 8051 与汇编入门',
       en: 'Introduction to Microcontrollers', minutes: 45, difficulty: '8051',
-      mode: 'asm', asmId: 'mcu04', brief: '在 MCU 8051 IDE 里建立工程，用汇编完成 D925h + 5A12h，并把结果写入 2000h。',
+      mode: 'asm', asmId: 'mcu04', submission: true, brief: '在 MCU 8051 IDE 里建立工程，用汇编完成 D925h + 5A12h，并把结果写入 2000h。',
       objective: '认识 MCU 8051 IDE、AT89S52 和汇编程序结构；用 MOV、ADD、ADDC、DPTR、MOVX 完成 16 位加法。',
       plain: '这一关像用计算器算两个 16 位数，但你要自己写指令：先把两个数拆成高、低字节，先加低字节，再把进位带进高字节，最后把三个结果放进 2000h、2001h、2002h。',
+      assignment: '按 Lab 04 文档的 Submission：提交完整 ASM 代码，以及运行后数据存储器 2000h–2002h 的截图，并说明 13337h 是怎么得到的。',
       parts: [],
       background: [
         '8051 是 8 位单片机：CPU、ROM、RAM、定时器、中断和 I/O 口都集成在一颗芯片里。实验用 AT89S52，8KB Flash、256 字节 RAM、4 个 8 位 I/O 口。',
@@ -609,9 +610,10 @@
     {
       id: 'mcu05', track: 'mcu', number: '05', title: 'Lab 05 · 认识 8051 内部结构',
       en: 'Getting to Know the 8051 MCU', minutes: 40, difficulty: '8051',
-      mode: 'asm', asmId: 'mcu05', brief: '理解 8051 的 ROM、RAM、SFR 和 I/O 口，并让 P1 做 00h–FFh 二进制计数。',
+      mode: 'asm', asmId: 'mcu05', submission: true, brief: '理解 8051 的 ROM、RAM、SFR 和 I/O 口，并让 P1 做 00h–FFh 二进制计数。',
       objective: '认识 8051 的存储器组织和 SFR；用品振周期计算机器周期；用 P1 输出二进制计数。',
       plain: '这一关是把 8051 的内部抽屉打开给你看：哪块放程序、哪块放数据、哪个寄存器管哪个口；然后让 P1 的 8 个 LED 像二进制秒表一样从 0 数到 255。',
+      assignment: '按 Lab 05 文档的 Submission：提交 00h–FFh 计数的 ASM 代码和 P1 输出截图，并写出 12 MHz 下延时/机器周期的计算过程。',
       parts: [],
       background: [
         '8051 的程序存储器（ROM/Flash）放代码，数据存储器（RAM）放临时数据。低 128 字节有寄存器组和位寻址区，高 128 字节与 SFR 地址重叠，靠直接/间接寻址区分。',
@@ -633,9 +635,10 @@
     {
       id: 'mcu06', track: 'mcu', number: '06', title: 'Lab 06 · 8051 基本 I/O',
       en: 'Basic I/O with 8051', minutes: 45, difficulty: '8051',
-      mode: 'asm', asmId: 'mcu06', brief: '用 P2 的按钮控制一个 4 位二进制加法计数器，计数值从 P1 的 LED 显示。',
+      mode: 'asm', asmId: 'mcu06', submission: true, brief: '用 P2 的按钮控制一个 4 位二进制加法计数器，计数值从 P1 的 LED 显示。',
       objective: '理解 8051 的 I/O 口输入输出配置；用 JNB/JB 读按钮；用 P1 显示 4 位计数器。',
       plain: '这一关让单片机学会“看按钮、点灯”：P2.4 像开关，P1 的四个灯像计分牌；按一下开始，再按一下停止，数字从 0 数到 15。',
+      assignment: '按 Lab 06 文档的 Submission：提交 4 位计数器的 ASM 代码、P1 LED 截图，以及按钮启动/停止的演示。',
       parts: [],
       background: [
         '8051 有 4 个 8 位 I/O 口。写 0 到端口位可以把该位配置为输出，写 1 则作为输入；实际实验板常用上拉电阻和按钮把输入拉低。',
@@ -654,6 +657,34 @@
       pitfalls: ['按钮一直按着，程序停在等待松开。', '忘记 ANL A,#0FH，计数值超过 4 位。', '把 P2.4 当成输出，读不到按钮。'],
       checkpoints: ['P2.4 能启动计数', 'P1 低 4 位递增', '再次按 P2.4 能停止', '能解释输入口为什么要先写 1'],
       submit: '提交 4 位计数器的 ASM 代码、P1 LED 截图，以及按钮启动/停止的演示。'
+    },
+
+    {
+      id: 'mcu07', track: 'mcu', number: '07', title: 'Lab 07 · 七段数码管显示',
+      en: 'Displaying with 8051', minutes: 50, difficulty: '8051',
+      mode: 'asm', asmId: 'mcu07', submission: true,
+      brief: '用 8051 的 P1 驱动共阴极七段数码管，让数字 0–9 循环显示。',
+      objective: '理解共阴极七段数码管的 a–g 段与 P1 的对应关系；用查表、INC 和 CJNE 做 0–9 循环。',
+      plain: '这一关让单片机“写数字”：P1 的 7 根线分别控制 a–g 七段，查表取出 0–9 的亮灯图案，再一段一段显示出来。',
+      assignment: '按 Lab 07 文档的 Submission：写程序让七段数码管只显示 0–9 并循环，提交 ASM 代码和记录 0–9 循环的 video/GIF。',
+      parts: [],
+      background: [
+        '七段数码管由 7 个 LED 段 a–g 组成；共阴极（CC）的公共端接 GND，段输入为高电平时点亮。',
+        'P1.0–P1.6 分别接 a–g，P1.7 留给小数点；数字 0 的图案是 3FH，数字 1 是 06H，以此类推。',
+        'MOVC A,@A+DPTR 可以从程序存储器查表：A 是偏移，DPTR 是表首地址。',
+        'CJNE R0,#10,START 用来判断是否数到 10；到 10 就把 R0 清 0，再从头循环。'
+      ],
+      steps: [
+        { title: '接好数码管', body: '共阴极公共端接 GND；P1.0–P1.6 经 1kΩ 分别接 a–g。', why: '段顺序接错，显示的数字就会缺笔画或错位。' },
+        { title: '建立段码表', body: '把 0–9 的七段码放进 DB 表，用 MOV DPTR,#SEG 指向表首。', why: '查表比写十段判断更短，也更容易改。' },
+        { title: '查表并输出', body: 'MOV A,R0；MOVC A,@A+DPTR；MOV P1,A。', why: 'R0 是当前数字，查表得到对应的段码。' },
+        { title: '循环 0–9', body: 'INC R0；CJNE R0,#10,START；到 10 就清 0。', why: '只显示 0–9，不让它数到 A–F。' },
+        { title: '加延时并提交', body: '每次显示后 ACALL DELAY，让肉眼看得清；录一段 0–9 循环的视频/GIF。', why: '文档要求记录数码管从 0 到 9 循环显示。' }
+      ],
+      wiring: [],
+      pitfalls: ['P1.0–P1.6 与 a–g 顺序接反。', '把共阴极当共阳极，段码全部相反。', '忘记 CJNE，显示到 F 才回头。'],
+      checkpoints: ['0–9 段码表完整', 'P1 输出到数码管', '数到 10 能回到 0', '提交循环视频/GIF'],
+      submit: '提交 8051 汇编程序，以及数码管从 0 到 9 循环显示的 video/GIF。'
     },
 
     {

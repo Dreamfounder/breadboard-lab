@@ -62,6 +62,7 @@
       this.source = String(source || '');
       this.lines = [];
       this.labels = {};
+      this.db = new Map();
       this.parse();
     }
     parse() {
@@ -78,8 +79,23 @@
         const parts = line.split(/\s+/);
         const mnemonic = parts.shift().toUpperCase();
         if (mnemonic === 'ORG' || mnemonic === 'EQU') return;
+        if (mnemonic === 'DB') {
+          const values = splitOps(parts.join(' ')).map((v) => parseNumber(v)).filter((v) => v != null);
+          this.db.set(this.lines.length, values);
+          this.lines.push({ line: i + 1, mnemonic: 'DB', operand: parts.join(' ').trim(), raw: rawLine });
+          return;
+        }
         this.lines.push({ line: i + 1, mnemonic, operand: parts.join(' ').trim(), raw: rawLine });
       });
+    }
+    byteAt(index) {
+      let base = index;
+      while (base >= 0 && !this.db.has(base)) base--;
+      if (base >= 0) {
+        const values = this.db.get(base);
+        return values[index - base] == null ? 0 : values[index - base] & 0xFF;
+      }
+      return 0;
     }
     resolve(label) {
       const key = String(label || '').trim().toUpperCase();
@@ -234,8 +250,11 @@
             if (ops.length !== 2) throw new Error('MOV 需要两个操作数');
             const dest = ops[0], src = ops[1];
             if (dest.toUpperCase() === 'DPTR') {
-              const n = parseNumber(src);
-              if (n == null) throw new Error('DPTR 需要 #16 位立即数');
+              let n = parseNumber(src);
+              if (n == null) {
+                const label = String(src).replace(/^#/, '').trim();
+                n = this.program.resolve(label);
+              }
               this.DPTR = n & 0xFFFF; break;
             }
             let value;
@@ -258,6 +277,12 @@
             } else throw new Error('只支持 MOVX @DPTR,A / MOVX A,@DPTR');
             break;
           }
+          case 'MOVC': {
+            if (ops[0].toUpperCase() !== 'A' || String(ops[1]).toUpperCase() !== '@A+DPTR') throw new Error('MOVC 只支持 A,@A+DPTR');
+            this.A = this.program.byteAt(this.DPTR + this.A);
+            break;
+          }
+          case 'DB': break;
           case 'ADD': case 'ADDC': {
             if (ops[0].toUpperCase() !== 'A') throw new Error(line.mnemonic + ' 的目标必须是 A');
             const b = this.operandValue(ops[1]);
@@ -327,6 +352,16 @@
             if (!isReg(r)) throw new Error('DJNZ 需要 Rn');
             this.R[REG[r]] = (this.R[REG[r]] - 1) & 0xFF;
             if (this.R[REG[r]] !== 0) this.PC = this.program.resolve(ops[1]);
+            break;
+          }
+          case 'CJNE': {
+            if (ops.length !== 3) throw new Error('CJNE 需要目标、立即数和标号');
+            const dst = String(ops[0]).trim().toUpperCase();
+            const imm = parseNumber(ops[1]);
+            if (imm == null) throw new Error('CJNE 需要立即数');
+            const value = dst === 'A' ? this.A : isReg(dst) ? this.R[REG[dst]] : this.operandValue(ops[0]);
+            this.C = value < imm ? 1 : 0;
+            if (value !== imm) this.PC = this.program.resolve(ops[2]);
             break;
           }
           case 'AJMP': case 'LJMP': case 'SJMP': this.PC = this.program.resolve(ops[0]); break;
@@ -438,7 +473,7 @@ START:  INC   A
         let consecutive = 0;
         for (let v = 0; v < 16; v++) if (values.has(v)) consecutive++;
         return {
-          ok: consecutive >= 16,
+          ok: consecutive >= 16 && values.size >= 256,
           detail: 'P1 已输出 ' + values.size + ' 个不同值，其中 00h–0Fh 连续值 ' + consecutive + '/16；' +
             '完整提交需要覆盖 00h–FFh。'
         };
@@ -481,9 +516,53 @@ D2:     DJNZ  R2, D2
         const values = new Set(sim.p1History);
         const usesButton = /P2\.[45]/i.test(code);
         return {
-          ok: usesButton && values.size >= 4,
+          ok: usesButton && values.size >= 16,
           detail: 'P1 已输出 ' + values.size + ' 个不同值；按钮检测：' + (usesButton ? '有' : '没有') +
-            '。要求用 P2.4/P2.5 控制启动/停止，并显示 4 位计数。'
+            '。要求用 P2.4/P2.5 控制启动/停止，并显示完整的 4 位计数 0–15。'
+        };
+      }
+    },
+    mcu07: {
+      title: 'Lab 07 · 七段数码管显示',
+      subtitle: 'Seven-segment display with 8051',
+      task: '让七段数码管从 0 显示到 9，循环不断；提交能看出 0–9 计数的视频或 GIF。',
+      initialCode: `; WIX1003 Lab 07 · 7-segment display 0-9
+; Common-cathode: P1.0..P1.6 = a..g, common to GND
+        ORG   0000H
+        AJMP  MAIN
+
+MAIN:   MOV   A, #00H
+        MOV   P1, A
+        MOV   R0, #00H
+        MOV   DPTR, #SEG
+
+START:  MOV   A, R0
+        MOVC  A, @A+DPTR
+        MOV   P1, A
+        ACALL DELAY
+        INC   R0
+        CJNE  R0, #10, START
+        MOV   R0, #00H
+        SJMP  START
+
+SEG:    DB    3FH, 06H, 5BH, 4FH, 66H, 6DH, 7DH, 07H, 7FH, 6FH
+
+DELAY:  MOV   R1, #0FFH
+D1:     MOV   R2, #080H
+D2:     DJNZ  R2, D2
+        DJNZ  R1, D1
+        RET
+
+        END`,
+      check(sim, code) {
+        const patterns = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F];
+        const seen = new Set(sim.p1History.map((v) => v & 0x7F));
+        const hit = patterns.filter((p) => seen.has(p)).length;
+        const loops = /CJNE/i.test(code) && /INC\s+R0/i.test(code);
+        return {
+          ok: hit === 10 && loops,
+          detail: '已显示 ' + hit + '/10 个数字；循环/自增：' + (loops ? '有' : '没有') +
+            '。需要 P1 输出 0–9 的七段码并循环。'
         };
       }
     }
