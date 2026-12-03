@@ -607,6 +607,13 @@
         '<g transform="translate(430 88)"><rect x="-28" y="-24" width="56" height="44" rx="5" fill="#2563eb"/><circle cy="-24" r="7" fill="#dbeafe"/><rect x="-3" y="-52" width="6" height="24" rx="2" fill="#e2e8f0" stroke="#94a3b8"/><path d="M-16 20v16M0 20v22M16 20v16" stroke="#9aa4b2" stroke-width="2"/></g>' +
         '<path d="M130 128h56M142 140h34M154 152h18" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>');
     }
+    if (kind === 'seven') {
+      return wrap('<circle cx="470" cy="70" r="110" fill="#2563eb" opacity=".05"/>' +
+        '<g transform="translate(250 78)"><rect x="-55" y="-58" width="110" height="116" rx="12" fill="#111827" stroke="#26344c"/>' +
+        '<rect x="-34" y="-44" width="68" height="9" rx="3" fill="#ff4b3e"/><rect x="-38" y="-36" width="9" height="38" rx="3" fill="#ff4b3e"/><rect x="29" y="-36" width="9" height="38" rx="3" fill="#ff4b3e"/><rect x="-34" y="-4" width="68" height="9" rx="3" fill="#ff4b3e"/><rect x="-38" y="4" width="9" height="38" rx="3" fill="#ff4b3e"/><rect x="29" y="4" width="9" height="38" rx="3" fill="#ff4b3e"/><rect x="-34" y="36" width="68" height="9" rx="3" fill="#ff4b3e"/></g>' +
+        '<g transform="translate(365 86)"><path d="M0 0h50M50 0v-18M50 0v18M50 18h20" stroke="#2e9e77" stroke-width="3" fill="none"/><text x="0" y="-18" font-family="monospace" font-size="10" fill="#475569">P1.0–P1.6</text></g>' +
+        '<g transform="translate(455 62)"><rect x="-58" y="-34" width="116" height="68" rx="8" fill="#fff" stroke="#cbd5e1"/><text x="0" y="-12" text-anchor="middle" font-family="monospace" font-size="9" fill="#2563eb">0–9</text><text x="0" y="4" text-anchor="middle" font-family="monospace" font-size="9" fill="#64748b">MOVC</text><text x="0" y="20" text-anchor="middle" font-family="monospace" font-size="9" fill="#64748b">DB TABLE</text></g>');
+    }
     return wrap(boardBase + dots);
   }
 

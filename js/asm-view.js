@@ -34,7 +34,11 @@
       '<div class="asm-hero-meta"><span>' + level.minutes + ' 分钟</span><span>' + level.difficulty + '</span>' +
       (complete ? '<span class="asm-done">已完成</span>' : '') + '</div></div>' +
       '<div class="asm-task"><span>本关任务</span><b>' + esc(cfg.task) + '</b></div></div></section>' +
-      '<div class="container asm-body"><div class="asm-workspace">' +
+      '<div class="container asm-body"><div class="asm-coach" id="asm-coach">' +
+      '<div class="asm-coach-head"><span>分步教学</span><b id="asm-coach-count">1 / ' + level.steps.length + '</b></div>' +
+      '<h3 id="asm-coach-title"></h3><p id="asm-coach-body"></p><div class="asm-coach-why" id="asm-coach-why"></div>' +
+      '<div class="asm-coach-foot"><button class="btn sm" id="asm-coach-prev">上一步</button><button class="btn sm primary" id="asm-coach-next">下一步</button></div></div>' +
+      '<div class="asm-workspace">' +
       '<div class="asm-editor-card"><div class="asm-card-head"><div><b>8051 Assembly</b><span>AT89S52 · 12 MHz</span></div><div class="asm-actions">' +
       '<button class="btn sm primary" id="asm-run">▶ 运行</button>' +
       '<button class="btn sm" id="asm-step">单步</button>' +
@@ -63,6 +67,20 @@
     const $mem = mount.querySelector('#asm-mem');
     const $seven = mount.querySelector('#asm-seven');
     const $sevenVal = mount.querySelector('#asm-seven-val');
+    let guideIndex = 0;
+    function renderCoach() {
+      const step = level.steps[guideIndex];
+      const count = mount.querySelector('#asm-coach-count');
+      if (!step) return;
+      count.textContent = (guideIndex + 1) + ' / ' + level.steps.length;
+      mount.querySelector('#asm-coach-title').textContent = step.title;
+      mount.querySelector('#asm-coach-body').textContent = step.body;
+      const why = mount.querySelector('#asm-coach-why');
+      why.textContent = step.why ? '为什么这样做：' + step.why : '';
+      why.hidden = !step.why;
+      mount.querySelector('#asm-coach-prev').disabled = guideIndex === 0;
+      mount.querySelector('#asm-coach-next').textContent = guideIndex === level.steps.length - 1 ? '完成' : '下一步';
+    }
     const $status = mount.querySelector('#asm-status');
     const $pc = mount.querySelector('#asm-pc');
     const $check = mount.querySelector('#asm-checkbox');
@@ -210,6 +228,13 @@
       });
     }
     mount.querySelector('#asm-archive').addEventListener('click', openAsmArchives);
+    mount.querySelector('#asm-coach-prev').addEventListener('click', () => {
+      if (guideIndex > 0) { guideIndex--; renderCoach(); }
+    });
+    mount.querySelector('#asm-coach-next').addEventListener('click', () => {
+      if (guideIndex < level.steps.length - 1) { guideIndex++; renderCoach(); }
+    });
+    renderCoach();
 
     sim.setP2(p2);
     sim.setP3(p2);

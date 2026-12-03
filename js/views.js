@@ -190,6 +190,7 @@
   }
 
   function lessonHrefForExperiment(lesson) {
+    if (lesson.experiment && lesson.experiment.href) return lesson.experiment.href;
     if (!lesson.experiment || !lesson.experiment.template) return '#/sandbox';
     const template = lesson.experiment.template;
     if (template === 'free-start') return '#/sandbox';
@@ -712,15 +713,18 @@
     });
   }
 
-  function labGuideHtml(level) {
+  function labGuideHtml(level, index) {
+    const i = Math.max(0, Math.min(index || 0, level.steps.length - 1));
+    const step = level.steps[i];
+    const last = i === level.steps.length - 1;
     return '<div class="lab-guide">' +
-      '<div class="lab-guide-goal">' + svgIcon('target') + '<div><b>本关目标</b><p>' + esc(level.objective) + '</p></div></div>' +
-      '<h3 class="lab-guide-title">操作步骤</h3>' +
-      '<ol class="lab-guide-steps">' + level.steps.map((s) => '<li><div><b>' + esc(s.title) + '</b><span>' + esc(s.body) + '</span>' + (s.why ? '<small class="lab-guide-why">为什么：' + esc(s.why) + '</small>' : '') + '</div></li>').join('') + '</ol>' +
-      (level.truth ? '<h3 class="lab-guide-title">真值表</h3>' + labTruthHtml(level.truth, level.id) : '') +
-      '<details class="lab-guide-hints"' + (level.final ? ' hidden' : '') + '><summary>' + svgIcon('branch') + ' 需要接线提示时展开</summary><div class="lab-guide-wiring">' + level.wiring.map((w) => '<div><span>' + esc(w.from) + '</span>' + svgIcon('arrow-right') + '<span>' + esc(w.to) + '</span></div>').join('') + '</div></details>' +
-      (level.final ? '<div class="lab-guide-tip">' + svgIcon('target') + '<span><b>终验规则：</b>这一关从空白画布开始，不提供完整接线表。先自己摆放零件、规划连接；卡住时回看对应的练习关。</span></div>' : '') +
-      '<div class="lab-guide-tip">' + svgIcon('lightbulb') + '<span><b>常见错误：</b>' + esc(level.pitfalls[0]) + '</span></div>' +
+      '<div class="lab-guide-goal">' + svgIcon('target') + '<div><b>第 ' + (i + 1) + ' / ' + level.steps.length + ' 步</b><p>' + esc(step.title) + '</p></div></div>' +
+      '<div class="lab-guide-step"><h3>' + esc(step.title) + '</h3><p>' + esc(step.body) + '</p>' +
+      (step.why ? '<small class="lab-guide-why">为什么这样做：' + esc(step.why) + '</small>' : '') + '</div>' +
+      (last && level.truth ? '<h3 class="lab-guide-title">真值表</h3>' + labTruthHtml(level.truth, level.id) : '') +
+      (last && level.wiring && level.wiring.length && !level.final ? '<details class="lab-guide-hints"><summary>' + svgIcon('branch') + ' 需要接线提示时展开</summary><div class="lab-guide-wiring">' + level.wiring.map((w) => '<div><span>' + esc(w.from) + '</span>' + svgIcon('arrow-right') + '<span>' + esc(w.to) + '</span></div>').join('') + '</div></details>' : '') +
+      (last && level.final ? '<div class="lab-guide-tip">' + svgIcon('target') + '<span><b>终验规则：</b>这一关从空白画布开始，不提供完整接线表。先自己摆放零件、规划连接；卡住时回看对应的练习关。</span></div>' : '') +
+      (last ? '<div class="lab-guide-tip">' + svgIcon('lightbulb') + '<span><b>常见错误：</b>' + esc(level.pitfalls[0]) + '</span></div>' : '') +
       '</div>';
   }
 
@@ -729,12 +733,28 @@
       const level = BBL.LABS.getLevel(levelId);
       if (!level) return;
       const track = BBL.LABS.getTrack(level.track);
+      let stepIndex = 0;
       const modal = BBL.ui.modal({
         title: 'Level ' + level.number + ' · ' + level.title,
-        subtitle: track.label + ' · ' + track.title,
+        subtitle: track.label + ' · ' + track.title + ' · 一步一步教',
         wide: true,
-        body: labGuideHtml(level),
-        footer: '<a class="btn" href="#/labs/' + level.id + '" data-close>' + svgIcon('book') + ' 完整关卡页</a><button class="btn primary" data-close>继续实验</button>'
+        body: '<div id="lab-guide-current">' + labGuideHtml(level, 0) + '</div>',
+        footer: '<a class="btn" href="#/labs/' + level.id + '" data-close>' + svgIcon('book') + ' 完整关卡页</a>' +
+          '<span style="flex:1"></span><button class="btn" data-guide-prev disabled>上一步</button>' +
+          '<button class="btn primary" data-guide-next>下一步</button><button class="btn primary" data-close>继续实验</button>'
+      });
+      const prev = modal.querySelector('[data-guide-prev]');
+      const next = modal.querySelector('[data-guide-next]');
+      const render = () => {
+        modal.querySelector('#lab-guide-current').innerHTML = labGuideHtml(level, stepIndex);
+        prev.disabled = stepIndex === 0;
+        next.textContent = stepIndex === level.steps.length - 1 ? '完成' : '下一步';
+        bindLabTruth(modal, level);
+      };
+      prev.addEventListener('click', () => { if (stepIndex > 0) { stepIndex--; render(); } });
+      next.addEventListener('click', () => {
+        if (stepIndex < level.steps.length - 1) { stepIndex++; render(); }
+        else BBL.ui.closeModal();
       });
       bindLabTruth(modal, level);
       modal.querySelectorAll('[data-close]').forEach((b) => {
@@ -749,7 +769,7 @@
     mount.innerHTML = '<div class="page labs-page">' +
       '<section class="labs-hero"><div class="container">' +
       '<div class="labs-breadcrumb"><div class="breadcrumb"><a href="#/projects">工作台</a><span class="sep">/</span><span>Lab 练习</span></div><span class="labs-source">' + svgIcon('book') + ' WIX1003 Computer Systems & Organization</span></div>' +
-      '<div class="labs-hero-grid"><div><span class="eyebrow green">LAB PRACTICE · GUIDED MISSIONS</span><h1>把 Lab 练习<br>变成一场<span>闯关</span>。</h1><p>依据 WIX1003 的 Lab 01、02、04、05、06 制作。每一关先用大白话讲清楚要做什么，再让你自己接线或写汇编；给你提示、让你自己填表，最后还有空白终验/作业，看看你是不是真的会了。</p><div class="labs-hero-stats"><div><b>' + total + '</b><span>个关卡</span></div><div><b>5</b><span>份 Lab</span></div><div><b>' + done + '</b><span>已完成</span></div></div></div>' +
+      '<div class="labs-hero-grid"><div><span class="eyebrow green">LAB PRACTICE · GUIDED MISSIONS</span><h1>把 Lab 练习<br>变成一场<span>闯关</span>。</h1><p>依据 WIX1003 的 Lab 01、02、04、05、06、07 制作。每一关先用大白话讲清楚要做什么，再让你自己接线或写汇编；给你分步提示、让你自己填表，最后还有空白终验/作业，看看你是不是真的会了。</p><div class="labs-hero-stats"><div><b>' + total + '</b><span>个关卡</span></div><div><b>6</b><span>份 Lab</span></div><div><b>' + done + '</b><span>已完成</span></div></div></div>' +
       '<div class="labs-progress-card"><div class="labs-progress-head"><span>总进度</span><b>' + done + ' / ' + total + '</b></div><div class="labs-progress"><span style="width:' + Math.round(done / total * 100) + '%"></span></div><p>完成实验台里的任务卡后自动记录。进度保存在本浏览器。</p><div class="labs-progress-marks">' + BBL.LABS.tracks.map((t) => '<span><i class="' + t.color + '"></i>' + t.label + ' ' + BBL.LABS.LabProgress.count(t.id) + '/' + BBL.LABS.LabProgress.total(t.id) + '</span>').join('') + '</div></div>' +
       '</div></div></section>' +
       '<div class="container labs-body"><div class="labs-basics"><div class="labs-basics-head"><span class="eyebrow green">START HERE</span><h2>先记住这 5 句话</h2><p>不需要先学电子学。把这几个词当成日常用语，就能开始。</p></div><div class="labs-basics-grid">' +
